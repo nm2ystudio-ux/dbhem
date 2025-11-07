@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dashboard HEM Pro — Semua Modul (Single File)</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self' data: blob:; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' 'unsafe-eval'">
+<style>
+:root{--bg:#f6f9ff;--ink:#0b1b2b;--muted:rgba(11,27,43,.7);--card:#fff;--border:rgba(0,0,0,.08);--accent:#205493;--accent2:#2b6cb0;--good:#16a34a;--warn:#eab308;--bad:#dc2626;--radius:16px;--gap:1.2rem;--ok:#2563eb}
+*{box-sizing:border-box}
+body{margin:0;padding:1.2rem;font-family:ui-sans-serif,-apple-system,Segoe UI,Roboto,Helvetica,Arial;background:radial-gradient(circle at 20% -10%,#f6f9ff,#eef3ff 45%,#e8f3ff 100%);color:var(--ink)}
+header{display:flex;gap:1rem;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:.8rem}
+h1{margin:.2rem 0;font-size:clamp(1.4rem,1.4rem + 1.2vw,2.2rem);letter-spacing:-.02em}
+.sub{opacity:.8}
+.row{display:flex;gap:.7rem;align-items:center;flex-wrap:wrap}
+button,input,select,textarea{font:inherit;padding:.55rem .8rem;border-radius:.6rem;border:1px solid var(--border);background:#fff;color:inherit}
+button.primary{background:var(--accent);color:#fff;border-color:var(--accent)}button.ghost{background:transparent}
+.grid{display:grid;gap:var(--gap);grid-template-columns:repeat(12,1fr)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:1rem;box-shadow:0 10px 24px rgba(10,45,90,.06)}
+.span-3{grid-column:span 3}.span-4{grid-column:span 4}.span-6{grid-column:span 6}.span-8{grid-column:span 8}.span-12{grid-column:1/-1}
+@media (max-width:1020px){.span-3{grid-column:span 6}.span-4{grid-column:span 6}.span-6,.span-8{grid-column:1/-1}}
+@media (max-width:640px){.grid{grid-template-columns:repeat(6,1fr)}.span-3{grid-column:span 6}}
+.kpi{display:grid;gap:.6rem;place-items:center;text-align:center;min-height:140px}
+.kpi .value{font-weight:800;font-size:clamp(1.8rem,5.2vw,3rem);letter-spacing:-.02em}
+.kpi .label{font-weight:700;opacity:.8;text-transform:uppercase;font-size:.85rem}
+.trend{font-size:.9rem;opacity:.8}
+.progress-wrap{width:100%;background:rgba(0,0,0,.06);height:10px;border-radius:999px;overflow:hidden}
+.progress{height:100%;width:0%;background:linear-gradient(90deg,var(--accent),var(--accent2))}
+.pill{font:600 .8rem/1.1 inherit;padding:.25rem .5rem;border-radius:.6rem;border:1px solid var(--border)}
+.pill.good{color:var(--good);border-color:rgba(22,163,74,.3);background:rgba(22,163,74,.06)}
+.pill.warn{color:var(--warn);border-color:rgba(234,179,8,.3);background:rgba(234,179,8,.06)}
+.pill.bad{color:var(--bad);border-color:rgba(220,38,38,.3);background:rgba(220,38,38,.06)}
+.mini{font-size:.9rem}.muted{opacity:.8}.title{font-weight:800;margin:0 0 .6rem 0;letter-spacing:-.01em}
+.countdown-grid{display:grid;gap:.8rem;grid-template-columns:repeat(12,1fr)}
+.cd{grid-column:span 4;border-left:6px solid var(--accent);padding-left:.9rem}
+@media (max-width:900px){.cd{grid-column:span 6}}@media (max-width:600px){.cd{grid-column:1/-1}}
+.cd h4{margin:.1rem 0 .2rem 0}.cd .remain{font:800 1.6rem/1 inherit}
+.list{display:grid;gap:.5rem}
+.task{display:grid;grid-template-columns:1.4rem 1fr auto;gap:.6rem;align-items:center;padding:.4rem .5rem;border-radius:.5rem;border:1px dashed rgba(0,0,0,.08)}
+.task.done{opacity:.6;text-decoration:line-through}
+.hint{font-size:.85rem;opacity:.75}
+.flex-between{display:flex;align-items:center;justify-content:space-between;gap:.6rem;flex-wrap:wrap}
+.hr{height:1px;background:var(--border);margin:.7rem 0}
+footer{margin:1rem 0;opacity:.7;font-size:.9rem;text-align:center}
+/* Kehadiran tables */
+.tbl-wrap{ max-height: 380px; overflow:auto; border:1px solid var(--border); border-radius:.6rem }
+table{ border-collapse: collapse; width:100%; }
+th, td{ border-bottom:1px solid #eaeef6; padding:.55rem .5rem; text-align:left; }
+th{ background:#f1f5ff; position:sticky; top:0; z-index:1 }
+.bar{ height:10px; background:#e5efff; border-radius:6px; overflow:hidden }
+.bar > i{ display:block; height:100%; background:linear-gradient(90deg,#16a34a,#60d394); width:0% }
+.status-dot{ width:.7rem; height:.7rem; border-radius:50%; display:inline-block; margin-right:.35rem; vertical-align:middle }
+.s-good{ background: var(--good) } .s-warn{ background: var(--warn) } .s-bad{ background: var(--bad) } .s-ok{ background: var(--ok) }
+.note{ font-size:.9rem }
+.code{ font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size:.86rem; background:#f3f4f6; padding:.35rem .5rem; border-radius:.3rem }
+.sticky-actions{ position: sticky; top: .5rem; z-index: 5 }
+</style>
+</head>
+<body>
+<header>
+<div>
+<h1>Dashboard Pengurusan — <span class="sub">HEM</span></h1>
+<div class="sub">Asia/Kuala_Lumpur (MYT) • <span id="clock"></span></div>
+</div>
+<div class="row">
+<button id="editBtn">Mode Ubah</button>
+<button id="fsBtn" class="ghost">Skrin Penuh</button>
+<button id="exportBtn" class="ghost">Eksport JSON</button>
+<label class="row">
+<input type="file" id="importFile" accept="application/json" style="display:none">
+<button id="importBtn" class="ghost">Import JSON</button>
+</label>
+<button id="resetKPIBtn" class="ghost">Reset KPI</button>
+<button id="resetBtn" class="ghost">Reset</button>
+</div>
+</header>
+
+<section class="grid">
+<!-- KPI cards -->
+<article class="card span-3 kpi"><div class="label">Kehadiran Hari Ini</div><div class="value" id="kpi_attend">0%</div><div class="progress-wrap"><div class="progress" id="prog_attend"></div></div><div class="trend mini" id="kpi_attend_meta">0 hadir / 0 murid</div></article>
+<article class="card span-3 kpi"><div class="label">Lewat</div><div class="value" id="kpi_late">0</div><div class="progress-wrap"><div class="progress" id="prog_late"></div></div><div class="trend mini" id="kpi_late_meta">0% daripada populasi</div></article>
+<article class="card span-3 kpi"><div class="label">Insiden Disiplin</div><div class="value" id="kpi_discipline">0</div><div class="progress-wrap"><div class="progress" id="prog_disc"></div></div><div class="trend mini"><span id="kpi_disc_tag" class="pill good">Terkawal</span></div></article>
+<article class="card span-3 kpi"><div class="label">RMT Hidangan</div><div class="value" id="kpi_rmt">0</div><div class="progress-wrap"><div class="progress" id="prog_rmt"></div></div><div class="trend mini" id="kpi_rmt_meta">0/0 penerima</div></article>
+<article class="card span-3 kpi"><div class="label">KWAMP Lulus</div><div class="value" id="kpi_kwamp">0</div><div class="progress-wrap"><div class="progress" id="prog_kwamp"></div></div><div class="trend mini" id="kpi_kwamp_meta">0/0 permohonan</div></article>
+<article class="card span-3 kpi"><div class="label">Audit 3K (Skor)</div><div class="value" id="kpi_3k">0%</div><div class="progress-wrap"><div class="progress" id="prog_3k"></div></div><div class="trend mini muted">Sasaran ≥ 85%</div></article>
+
+<!-- Inputs -->
+<article class="card span-6">
+<h3 class="title">Masukan Pantas KPI</h3>
+<div class="list">
+<div class="row">
+<label>Total Murid <input id="in_total" type="number" min="0" style="width:110px"></label>
+<label>Hadir <input id="in_present" type="number" min="0" style="width:110px"></label>
+<label>Lewat <input id="in_late" type="number" min="0" style="width:110px"></label>
+</div>
+<div class="row">
+<label>Insiden Disiplin <input id="in_disc" type="number" min="0" style="width:130px"></label>
+<label>RMT Diterima <input id="in_rmt" type="number" min="0" style="width:130px"></label>
+<label>Sasaran RMT <input id="in_rmt_target" type="number" min="0" style="width:130px"></label>
+</div>
+<div class="row">
+<label>KWAMP Lulus <input id="in_kwamp" type="number" min="0" style="width:130px"></label>
+<label>Sasaran KWAMP <input id="in_kwamp_target" type="number" min="0" style="width:130px"></label>
+<label>Skor 3K (%) <input id="in_3k" type="number" min="0" max="100" step="0.1" style="width:130px"></label>
+</div>
+<div class="row">
+<button id="applyInputs" class="primary">Kemas Kini KPI</button>
+<span class="hint">Auto-kira aktif; butang ini opsyenal.</span>
+</div>
+</div>
+</article>
+
+<!-- Countdown -->
+<article class="card span-6">
+<div class="flex-between">
+<h3 class="title">Kiraan Berjadual (Countdown)</h3>
+<div class="row">
+<input id="cd_name" placeholder="Nama acara">
+<input id="cd_date" type="datetime-local">
+<button id="addCd">Tambah</button>
+</div>
+</div>
+<div id="cdWrap" class="countdown-grid"></div>
+<div class="hint">Tambah acara penting — disimpan dalam peranti.</div>
+</article>
+
+<!-- Tasks -->
+<article class="card span-6">
+<div class="flex-between">
+<h3 class="title">Tugas / SOP 1:3:7</h3>
+<div class="row">
+<input id="task_text" placeholder="Contoh: Siasat kes disiplin">
+<input id="task_due" type="date">
+<select id="task_sla"><option value="1">SLA 1</option><option value="3">SLA 3</option><option value="7" selected>SLA 7</option></select>
+<button id="addTask">Tambah</button>
+</div>
+</div>
+<div id="taskList" class="list"></div>
+<div class="hint">Tandakan siap untuk menutup tugas (hijau/kuning/merah ikut status).</div>
+</article>
+
+<!-- Roster -->
+<article class="card span-6">
+<div class="flex-between">
+<h3 class="title">Roster Guru Bertugas</h3>
+<div class="row">
+<input id="roster_date" type="date">
+<input id="roster_text" placeholder="En. A, Pn. B">
+<button id="addRoster">Tetapkan</button>
+</div>
+</div>
+<div id="rosterWrap" class="list"></div>
+</article>
+
+<!-- Notes -->
+<article class="card span-12">
+<h3 class="title">Nota & Pengumuman</h3>
+<textarea id="notes" rows="4" placeholder="Pengumuman ringkas…"></textarea>
+</article>
+</section>
+
+<!-- Kehadiran (CSV) -->
+<section class="card span-12" style="margin-top:1rem">
+  <header class="row sticky-actions" style="justify-content:space-between">
+    <h3 class="title" style="margin:0">Kehadiran (CSV)</h3>
+    <div class="row">
+      <label class="row">
+        <input type="file" id="csvFile" accept=".csv" style="display:none">
+        <button id="pickCsv" class="primary">Muat Naik CSV</button>
+      </label>
+      <button id="downloadTemplate">Templat CSV</button>
+      <button id="exportReport">Eksport Laporan</button>
+    </div>
+  </header>
+
+  <section class="grid" style="margin-top:.6rem">
+    <article class="card span-3 kpi">
+      <div class="label">Peratus Terkumpul</div>
+      <div class="value" id="overallCum">—%</div>
+      <div class="progress-wrap"><div class="progress" id="progCum"></div></div>
+      <div class="muted mini">Keseluruhan (jumlah hadir ÷ enrolmen)</div>
+    </article>
+    <article class="card span-3 kpi">
+      <div class="label">Peratus Semasa</div>
+      <div class="value" id="overallCurrent">—%</div>
+      <div class="progress-wrap"><div class="progress" id="progCur"></div></div>
+      <div class="muted mini">Tarikh terkini</div>
+    </article>
+    <article class="card span-3 kpi">
+      <div class="label">Kelas Tidak Kemaskini</div>
+      <div class="value" id="noUpdate">0</div>
+      <div class="muted mini">Tiada rekod pada tarikh terkini</div>
+    </article>
+    <article class="card span-3 kpi">
+      <div class="label">Data Tidak Lengkap</div>
+      <div class="value" id="badRows">0</div>
+      <div class="muted mini">Rekod ralat / tidak sah</div>
+    </article>
+  </section>
+
+  <section class="card">
+    <div class="row" style="justify-content:space-between">
+      <strong>Notifikasi</strong>
+      <div class="muted mini">Ambang: <span class="pill bad">Kritikal &lt;75%</span> <span class="pill warn">Baik 75–89%</span> <span class="pill good">Cemerlang ≥90%</span></div>
+    </div>
+    <div id="alerts" class="list" style="margin-top:.6rem"></div>
+  </section>
+
+  <section class="grid">
+    <article class="card span-6">
+      <h4 style="margin:.2rem 0 .6rem 0">Ringkasan Per Kelas</h4>
+      <div class="tbl-wrap">
+        <table id="classTable">
+          <thead><tr>
+            <th>Kelas</th><th>Peratus Terkumpul</th><th>Peratus Semasa</th><th>Status</th><th>Kemaskini</th>
+          </tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="note muted" style="margin-top:.5rem">Klik nama kelas untuk sorot rekod asal di jadual data.</div>
+    </article>
+    <article class="card span-6">
+      <h4 style="margin:.2rem 0 .6rem 0">Data Asal (CSV)</h4>
+      <div class="tbl-wrap">
+        <table id="rawTable">
+          <thead><tr id="rawHead"></tr></thead>
+          <tbody id="rawBody"></tbody>
+        </table>
+      </div>
+      <div class="note muted" style="margin-top:.5rem">
+        Jangkaan lajur CSV (tidak sensitif huruf besar-kecil): 
+        <span class="code">kelas</span>, <span class="code">tarikh</span>, <span class="code">hadir</span>, <span class="code">enrolmen</span>.
+        Cth tarikh: 2025-09-22.
+      </div>
+    </article>
+  </section>
+</section>
+
+<footer>Data disimpan secara tempatan (localStorage). Eksport/Import JSON untuk pindah ke peranti lain.</footer>
+
+<script>
+(function(){
+/* ====== Modul Teras HEM ====== */
+const KEY="hem_dashboard_pro_v1";
+const $=id=>document.getElementById(id);
+const blankTotals=()=>({total:0,present:0,late:0,discipline:0,rmt:0,rmtTarget:0,kwamp:0,kwampTarget:0,audit3k:0});
+const blank={totals:blankTotals(),countdowns:[],tasks:[],roster:[],notes:""};
+const state=load()||JSON.parse(JSON.stringify(blank));
+
+function tickClock(){ try{$('clock').textContent=new Intl.DateTimeFormat('ms-MY',{dateStyle:'full',timeStyle:'medium',timeZone:'Asia/Kuala_Lumpur'}).format(new Date());}catch(e){$('clock').textContent=new Date().toLocaleString();} }
+tickClock(); setInterval(tickClock,1000);
+
+let edit=true;
+function setEdit(on){ edit=on; document.querySelectorAll('input,select,textarea,button').forEach(el=>{ if(['editBtn','fsBtn','exportBtn','importBtn','resetBtn','resetKPIBtn','pickCsv','downloadTemplate','exportReport'].includes(el.id)) return; if(el.type==='file') return; el.disabled=!edit; el.style.opacity=edit?1:.7; }); $('editBtn').textContent=edit?'Mode Paparan':'Mode Ubah'; }
+setEdit(true);
+$('editBtn').onclick=()=>setEdit(!edit);
+$('fsBtn').onclick=()=>{ if(!document.fullscreenElement){document.documentElement.requestFullscreen().catch(()=>{});} else{document.exitFullscreen().catch(()=>{});} };
+$('resetBtn').onclick=()=>{ if(confirm('Reset SEMUA data (KPI, Countdown, Tugas, Roster, Nota)?')){ Object.assign(state, JSON.parse(JSON.stringify(blank))); save(); bindInputs(); renderAll(); } };
+$('resetKPIBtn').onclick=()=>{ if(confirm('Reset KPI sahaja? Yang lain dikekalkan.')){ state.totals=blankTotals(); save(); bindInputs(); renderKPI(); } };
+
+const clamp=(n,min,max)=>Math.max(min,Math.min(max,n));
+const pct=(a,b)=>b>0?Math.round((a/b)*100):0;
+const numInt=v=>{const n=parseInt(v,10);return Number.isFinite(n)?n:0};
+const numPct=v=>{const n=parseFloat(v);return Number.isFinite(n)?n:0};
+
+function save(){localStorage.setItem(KEY,JSON.stringify(state))}
+function load(){try{return JSON.parse(localStorage.getItem(KEY)||'')}catch(e){return null}}
+
+function fmtMY(d){try{return new Intl.DateTimeFormat('ms-MY',{dateStyle:'full',timeStyle:'short',timeZone:'Asia/Kuala_Lumpur'}).format(d)}catch(e){return d.toString()}}
+function fmtDate(d){try{return new Intl.DateTimeFormat('ms-MY',{dateStyle:'full',timeZone:'Asia/Kuala_Lumpur'}).format(d)}catch(e){return d.toDateString()}}
+function escapeHtml(s){return (s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]))}
+function uid(){return Math.random().toString(36).slice(2,9)}
+
+function bindInputs(){ const t=state.totals; $('in_total').value=t.total; $('in_present').value=t.present; $('in_late').value=t.late; $('in_disc').value=t.discipline; $('in_rmt').value=t.rmt; $('in_rmt_target').value=t.rmtTarget; $('in_kwamp').value=t.kwamp; $('in_kwamp_target').value=t.kwampTarget; $('in_3k').value=t.audit3k; $('notes').value=state.notes||''; }
+bindInputs();
+
+function readKpiFromInputs(){ state.totals={ total:numInt($('in_total').value),present:numInt($('in_present').value),late:numInt($('in_late').value),discipline:numInt($('in_disc').value),rmt:numInt($('in_rmt').value),rmtTarget:numInt($('in_rmt_target').value),kwamp:numInt($('in_kwamp').value),kwampTarget:numInt($('in_kwamp_target').value),audit3k:clamp(numPct($('in_3k').value),0,100) }; save(); renderKPI(); }
+['in_total','in_present','in_late','in_disc','in_rmt','in_rmt_target','in_kwamp','in_kwamp_target','in_3k'].forEach(id=>{ const el=$(id); if(!el) return; el.addEventListener('input',readKpiFromInputs,{passive:true}); el.addEventListener('change',readKpiFromInputs,{passive:true}); });
+$('applyInputs').onclick=readKpiFromInputs;
+$('notes').addEventListener('input',()=>{state.notes=$('notes').value;save()});
+
+function renderKPI(){ const {total,present,late,discipline,rmt,rmtTarget,kwamp,kwampTarget,audit3k}=state.totals;
+setPct('kpi_attend','prog_attend',present,total,p=>$('kpi_attend').textContent=p+'%',()=>$('kpi_attend_meta').textContent=present+' hadir / '+total+' murid');
+setPct('kpi_late','prog_late',late,total,()=>{$('kpi_late').textContent=late},p=>{$('kpi_late_meta').textContent=p+'% daripada populasi'});
+$('kpi_discipline').textContent=discipline; $('prog_disc').style.width=Math.min(100,Math.round((discipline/2)*100))+'%'; const tag=$('kpi_disc_tag'); tag.textContent=discipline<=2?'Terkawal':(discipline<=5?'Perlu Perhatian':'Kritikal'); tag.className='pill '+(discipline<=2?'good':(discipline<=5?'warn':'bad'));
+$('kpi_rmt').textContent=rmt; $('prog_rmt').style.width=Math.min(100,pct(rmt,rmtTarget))+'%'; $('kpi_rmt_meta').textContent=rmt+'/'+rmtTarget+' penerima';
+$('kpi_kwamp').textContent=kwamp; $('prog_kwamp').style.width=Math.min(100,pct(kwamp,kwampTarget))+'%'; $('kpi_kwamp_meta').textContent=kwamp+'/'+kwampTarget+' permohonan';
+$('kpi_3k').textContent=clamp(audit3k,0,100)+'%'; $('prog_3k').style.width=clamp(audit3k,0,100)+'%'; }
+function setPct(idVal,idProg,a,b,onVal,onMeta){const p=b>0?Math.round((a/b)*100):0; onVal(p); $(idProg).style.width=Math.min(100,p)+'%'; onMeta&&onMeta(p)}
+
+function renderCountdowns(){ const wrap=$('cdWrap'); wrap.innerHTML=''; const now=Date.now(); state.countdowns.sort((a,b)=>new Date(a.iso)-new Date(b.iso));
+for(const c of state.countdowns){ const d=new Date(c.iso); const diff=d-now; const sec=Math.max(0,Math.floor(diff/1000)); const days=Math.floor(sec/86400); const hours=Math.floor((sec%86400)/3600); const mins=Math.floor((sec%3600)/60); const remain=diff<=0?'Selesai':`${days}h ${String(hours).padStart(2,'0')}j ${String(mins).padStart(2,'0')}m`; const el=document.createElement('div'); el.className='cd card'; el.innerHTML=`<h4>${escapeHtml(c.name||'Acara')}</h4><div class="remain">${remain}</div><div class="muted mini">${fmtMY(d)}</div><div class="hr"></div><div class="row"><button data-id="${c.id}" class="delCd">Padam</button></div>`; wrap.appendChild(el); }
+wrap.querySelectorAll('.delCd').forEach(b=>b.addEventListener('click',e=>{ const id=e.target.getAttribute('data-id'); state.countdowns=state.countdowns.filter(x=>x.id!==id); save(); renderCountdowns(); })); }
+$('addCd').onclick=()=>{ const name=$('cd_name').value.trim(); const dt=$('cd_date').value; if(!name||!dt) return alert('Isi nama acara dan tarikh/masa.'); state.countdowns.push({id:uid(),name,iso:new Date(dt).toISOString()}); $('cd_name').value=''; $('cd_date').value=''; save(); renderCountdowns(); };
+
+function renderTasks(){ const list=$('taskList'); list.innerHTML=''; const today=new Date(); today.setHours(0,0,0,0);
+for(const t of state.tasks){ const due=t.due?new Date(t.due):null; let tagCls='good',tagText='Baik'; if(due){ const daysLeft=Math.floor((due-today)/86400000); if(daysLeft<0){tagCls='bad';tagText='Terlepas'} else if(daysLeft<=1){tagCls='warn';tagText='Hampir Tamat'} } const row=document.createElement('div'); row.className='task'+(t.done?' done':''); row.innerHTML=`<input type="checkbox" ${t.done?'checked':''} data-id="${t.id}" class="chkTask"><div><div><strong>${escapeHtml(t.text||'Tugas')}</strong></div><div class="mini muted">Tamat: ${t.due?fmtDate(due):'—'} • SLA ${t.sla} hari</div></div><span class="pill ${tagCls}">${tagText}</span>`; list.appendChild(row); }
+list.querySelectorAll('.chkTask').forEach(ch=>ch.addEventListener('change',e=>{ const id=e.target.getAttribute('data-id'); const item=state.tasks.find(x=>x.id===id); if(item){item.done=e.target.checked; save(); renderTasks();} })); }
+$('addTask').onclick=()=>{ const text=$('task_text').value.trim(); const due=$('task_due').value; const sla=$('task_sla').value; if(!text) return alert('Masukkan tajuk tugas.'); state.tasks.unshift({id:uid(),text,due:due||null,sla,done:false}); $('task_text').value=''; $('task_due').value=''; save(); renderTasks(); };
+
+function renderRoster(){ const wrap=$('rosterWrap'); wrap.innerHTML=''; state.roster.sort((a,b)=>(a.date||'').localeCompare(b.date||'')); for(const r of state.roster){ const row=document.createElement('div'); row.className='task'; row.innerHTML=`<div></div><div><div><strong>${fmtDate(new Date(r.date))}</strong></div><div class="mini">${escapeHtml(r.text||'')}</div></div><button data-id="${r.id}" class="delRoster">Padam</button>`; wrap.appendChild(row); } wrap.querySelectorAll('.delRoster').forEach(btn=>btn.addEventListener('click',e=>{ const id=e.target.getAttribute('data-id'); state.roster=state.roster.filter(x=>x.id!==id); save(); renderRoster(); })); }
+$('addRoster').onclick=()=>{ const d=$('roster_date').value; const text=$('roster_text').value.trim(); if(!d||!text) return alert('Pilih tarikh & masukkan senarai guru.'); state.roster.push({id:uid(),date:d,text}); $('roster_text').value=''; save(); renderRoster(); };
+
+$('exportBtn').onclick=()=>{ const blob=new Blob([JSON.stringify(state,null,2)],{type:'application/json'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='hem-dashboard-data.json'; a.click(); URL.revokeObjectURL(a.href); };
+$('importBtn').onclick=()=>$('importFile').click();
+$('importFile').addEventListener('change',e=>{ const file=e.target.files[0]; if(!file) return; const reader=new FileReader(); reader.onload=()=>{ try{ const data=JSON.parse(reader.result); state.totals=Object.assign({},state.totals,data.totals||{}); state.countdowns=Array.isArray(data.countdowns)?data.countdowns:[]; state.tasks=Array.isArray(data.tasks)?data.tasks:[]; state.roster=Array.isArray(data.roster)?data.roster:[]; state.notes=data.notes||''; save(); bindInputs(); renderAll(); }catch(err){ alert('Fail JSON tidak sah.'); } }; reader.readAsText(file); });
+
+function renderAll(){ renderKPI(); renderCountdowns(); renderTasks(); renderRoster(); }
+renderAll(); setInterval(renderCountdowns,30000);
+
+/* ====== Modul Kehadiran (CSV) ====== */
+const pickBtn = $('pickCsv'), fileInput = $('csvFile'); const templateBtn = $('downloadTemplate'); const exportBtn = $('exportReport');
+pickBtn.onclick = ()=> fileInput.click(); fileInput.addEventListener('change', handleFile);
+templateBtn.onclick = downloadTemplate; exportBtn.onclick = exportReport;
+
+// state dalaman untuk kehadiran
+let rows = []; let headers = []; let latestDate = null; let classStats = {}; let badRowCount = 0;
+
+function handleFile(e){ const file = e.target.files[0]; if(!file) return; const reader = new FileReader(); reader.onload = ()=>{ const text = reader.result; parseCSV(text); computeAttendance(); renderAttendance(); }; reader.readAsText(file); }
+
+function parseCSV(text){ rows = []; headers = []; const lines = text.replace(/\r\n/g,'\n').replace(/\r/g,'\n').split('\n').filter(l=>l.trim().length>0); headers = splitCSVLine(lines[0]); for(let i=1;i<lines.length;i++){ const parts = splitCSVLine(lines[i]); if(parts.length===0) continue; const rec = {}; for(let j=0;j<headers.length;j++){ rec[headers[j]] = parts[j]!==undefined ? parts[j] : ''; } rows.push(rec); } }
+function splitCSVLine(line){ const out=[]; let cur=''; let inq=false; for(let i=0;i<line.length;i++){ const ch=line[i]; if(ch=='"'){ if(inq && line[i+1]=='"'){ cur+='"'; i++; } else inq=!inq; } else if(ch==',' && !inq){ out.push(cur); cur=''; } else cur+=ch; } out.push(cur); return out; }
+function normalizeHeader(h){ return (h||'').toString().trim().toLowerCase(); }
+
+function toDateAny(s){ const t=(s||'').trim(); if(!t) return null; const m=t.match(/^(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})$/); if(m){ const y=+m[1], mo=+m[2]-1, d=+m[3]; const dt=new Date(y,mo,d,0,0,0); if(!isNaN(dt)) return dt; } const d2=new Date(t); return isNaN(d2)?null:d2; }
+function sameDate(a,b){ return a.getFullYear()===b.getFullYear() && a.getMonth()===b.getMonth() && a.getDate()===b.getDate(); }
+
+function computeAttendance(){
+  const map = {}; headers.forEach(h=> map[normalizeHeader(h)] = h);
+  const colKelas = map['kelas'] || map['class'] || map['kelas/tahun'] || map['darjah'];
+  const colTarikh = map['tarikh'] || map['date'];
+  const colHadir = map['hadir'] || map['present'] || map['attendance'];
+  const colEnrol = map['enrolmen'] || map['enrollment'] || map['jumlah'] || map['total'];
+
+  badRowCount = 0;
+  const clean = [];
+  for(const r of rows){
+    const kelas = (r[colKelas]||'').toString().trim();
+    const d = toDateAny(r[colTarikh]);
+    const hadir = parseInt((r[colHadir]||'').toString().replace(/[^0-9-]/g,''),10);
+    const enrol = parseInt((r[colEnrol]||'').toString().replace(/[^0-9-]/g,''),10);
+    let bad = false;
+    if(!kelas || !d || isNaN(hadir) || isNaN(enrol)) bad = true;
+    if(enrol<=0 || hadir<0 || hadir>enrol) bad = true;
+    if(bad){ badRowCount++; continue; }
+    clean.push({kelas, date:new Date(d.getFullYear(),d.getMonth(),d.getDate()), hadir, enrol});
+  }
+  clean.sort((a,b)=> a.date - b.date);
+  latestDate = clean.length? clean[clean.length-1].date : null;
+
+  const byClass = {};
+  for(const r of clean){
+    const key = r.kelas;
+    if(!byClass[key]) byClass[key] = { records:[], cumHadir:0, cumEnrol:0, latest:null };
+    byClass[key].records.push(r);
+    byClass[key].cumHadir += r.hadir;
+    byClass[key].cumEnrol += r.enrol;
+    if(!byClass[key].latest || r.date > byClass[key].latest.date){ byClass[key].latest = r; }
+  }
+
+  classStats = {};
+  for(const k in byClass){
+    const s = byClass[k];
+    const cumPct = s.cumEnrol>0 ? Math.round((s.cumHadir/s.cumEnrol)*100) : 0;
+    const curPct = s.latest ? Math.round((s.latest.hadir/s.latest.enrol)*100) : 0;
+    const updated = latestDate && s.latest && sameDate(s.latest.date, latestDate);
+    const band = (curPct<75)?{label:'Kritikal',cls:'bad'}:(curPct<90)?{label:'Baik',cls:'warn'}:{label:'Cemerlang',cls:'good'};
+    classStats[k] = { cumPct, currentPct:curPct, updated, latest:s.latest, cumHadir:s.cumHadir, cumEnrol:s.cumEnrol, band };
+  }
+
+  // Overall
+  let sumH=0,sumE=0,sumHcur=0,sumEcur=0;
+  for(const k in classStats){
+    const st = classStats[k];
+    sumH += st.cumHadir; sumE += st.cumEnrol;
+    if(st.latest && st.updated){ sumHcur += st.latest.hadir; sumEcur += st.latest.enrol; }
+  }
+  const overallCum = sumE>0 ? Math.round((sumH/sumE)*100) : 0;
+  const overallCur = sumEcur>0 ? Math.round((sumHcur/sumEcur)*100) : 0;
+
+  $('overallCum').textContent = overallCum+'%'; $('progCum').style.width = Math.min(100,overallCum)+'%';
+  $('overallCurrent').textContent = (latestDate? overallCur+'%':'—%'); $('progCur').style.width = Math.min(100, overallCur)+'%';
+  $('badRows').textContent = badRowCount;
+  const noUpd = Object.values(classStats).filter(x=> !x.updated).length;
+  $('noUpdate').textContent = latestDate? noUpd : 0;
+}
+
+function renderAttendance(){
+  // Alerts
+  renderAlerts(latestDate, parseInt($('noUpdate').textContent)||0);
+  // Tables
+  renderClassTable();
+  // Raw
+  const map = {}; headers.forEach(h=> map[normalizeHeader(h)] = h);
+  renderRawTable(rows, headers, map);
+}
+
+function renderAlerts(hasLatest, noUpd){
+  const box = $('alerts'); box.innerHTML = '';
+  if(!hasLatest){ addAlert('warn','Tiada tarikh sah dikenalpasti daripada data.'); return; }
+  const latestTxt = hasLatest.toLocaleDateString('ms-MY',{dateStyle:'full'});
+  addAlert('ok', `Tarikh terkini: <strong>${latestTxt}</strong>.`);
+  if(noUpd>0){ addAlert('warn', `${noUpd} kelas belum kemaskini pada tarikh terkini.`); }
+  else { addAlert('good','Semua kelas telah kemaskini pada tarikh terkini.'); }
+  const kritikal=[], baik=[], cemerlang=[];
+  for(const k in classStats){ const st=classStats[k]; if(st.currentPct<75) kritikal.push(k); else if(st.currentPct<90) baik.push(k); else cemerlang.push(k); }
+  if(kritikal.length) addAlert('bad', `Kelas <strong>Kritikal (&lt;75%)</strong>: ${kritikal.join(', ')}`);
+  if(baik.length) addAlert('warn', `Kelas <strong>Baik (75–89%)</strong>: ${baik.join(', ')}`);
+  if(cemerlang.length) addAlert('good', `Kelas <strong>Cemerlang (≥90%)</strong>: ${cemerlang.join(', ')}`);
+}
+function addAlert(level, html){ const div=document.createElement('div'); const dot=level==='bad'?'s-bad':level==='warn'?'s-warn':level==='ok'?'s-ok':'s-good'; div.className='row'; div.style.justifyContent='flex-start'; div.style.gap='.5rem'; div.style.margin='.25rem 0'; div.innerHTML=`<span class="status-dot ${dot}"></span><span>${html}</span>`; $('alerts').appendChild(div); }
+
+function renderClassTable(){ const tbody=$('classTable').querySelector('tbody'); tbody.innerHTML=''; const ks=Object.keys(classStats).sort((a,b)=>a.localeCompare(b,'ms'));
+  for(const k of ks){
+    const st=classStats[k]; const upd=st.updated?'Terkini':'Tidak kemaskini'; const updCls=st.updated?'pill ok':'pill warn';
+    const tr=document.createElement('tr');
+    tr.innerHTML=`<td><a href="#" class="link-kelas" data-k="${escapeHtml(k)}">${escapeHtml(k)}</a></td>
+      <td>${st.cumPct}%</td>
+      <td><div class="row" style="gap:.5rem"><span>${st.currentPct}%</span><span class="pill ${st.band.cls}">${st.band.label}</span></div></td>
+      <td><div class="bar"><i style="width:${st.cumPct}%"></i></div></td>
+      <td><span class="${updCls}">${upd}</span>${st.latest? ` <span class="muted">(${st.latest.date.toLocaleDateString('ms-MY')})</span>`:''}</td>`;
+    tbody.appendChild(tr);
+  }
+  tbody.querySelectorAll('.link-kelas').forEach(a=>a.addEventListener('click',e=>{ e.preventDefault(); const name=e.target.getAttribute('data-k'); highlightRaw(name); }));
+}
+function renderRawTable(rows, heads, map){ const rawHead=$('rawHead'), rawBody=$('rawBody'); rawHead.innerHTML=''; rawBody.innerHTML=''; for(const h of heads){ const th=document.createElement('th'); th.textContent=h; rawHead.appendChild(th); } for(const r of rows){ const tr=document.createElement('tr'); for(const h of heads){ const td=document.createElement('td'); td.textContent=r[h]??''; tr.appendChild(td); } rawBody.appendChild(tr); } }
+function highlightRaw(kelasName){ const idx=headers.findIndex(h=>['kelas','class','kelas/tahun','darjah'].includes(normalizeHeader(h))); if(idx<0) return; const body=$('rawBody'); const trs=Array.from(body.querySelectorAll('tr')); trs.forEach(tr=>tr.style.background=''); for(const tr of trs){ const td=tr.children[idx]; if(td && (td.textContent||'').trim()===kelasName) tr.style.background='#fff8e1'; } const first=trs.find(tr=>tr.style.background); if(first){ first.scrollIntoView({behavior:'smooth',block:'center'}); } }
+
+function downloadTemplate(){ const csv = "kelas,tarikh,hadir,enrolmen\n5 Arif,2025-09-15,28,30\n5 Arif,2025-09-16,27,30\n5 Bestari,2025-09-16,30,31\n6 Cemerlang,2025-09-16,32,32\n"; const blob=new Blob([csv],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='templat_kehadiran.csv'; a.click(); URL.revokeObjectURL(a.href); }
+function exportReport(){ let lines=[]; lines.push('Ringkasan,Kandungan'); const latestTxt = latestDate ? latestDate.toLocaleDateString('ms-MY') : '-'; lines.push(`Tarikh Terkini,${latestTxt}`); lines.push(`Peratus Terkumpul,${$('overallCum').textContent}`); lines.push(`Peratus Semasa,${$('overallCurrent').textContent}`); lines.push(`Kelas Tidak Kemaskini,${$('noUpdate').textContent}`); lines.push(`Data Tidak Lengkap,${$('badRows').textContent}`); lines.push(''); lines.push('Kelas,Peratus Terkumpul,Peratus Semasa,Status,Terkini?');
+  const ks=Object.keys(classStats).sort((a,b)=>a.localeCompare(b,'ms')); for(const k of ks){ const st=classStats[k]; const status=st.band.label; const upd=st.updated?'Ya':'Tidak'; lines.push(`${csvEsc(k)},${st.cumPct}%,${st.currentPct}%,${status},${upd}`); } const blob=new Blob([lines.join('\n')],{type:'text/csv'}); const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='laporan_kehadiran_ringkas.csv'; a.click(); URL.revokeObjectURL(a.href); }
+function csvEsc(s){ s=(s==null?'':String(s)); if(s.includes(',')||s.includes('"')||s.includes('\n')) return '"'+s.replace(/"/g,'""')+'"'; return s; }
+function normalizeHeader(h){ return (h||'').toString().trim().toLowerCase(); }
+})(); // end IIFE
+</script>
+</body>
+</html>
